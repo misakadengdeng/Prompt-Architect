@@ -10,7 +10,7 @@ PAGES = ("SKILL.md", "README.md", "CHANGELOG.md", "TEST-REPORT.md")
 
 def blocks(markdown):
     return [m[2] for m in re.finditer(
-        r"^(\x60{3,}|~{3,})text\n(.*?)\n\1$", markdown, re.M | re.S
+        r"^(\x60{3,}|~{3,})text\n(.*?)\n\1$", markdown, re.MULTILINE | re.DOTALL
     )]
 
 

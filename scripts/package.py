@@ -1,4 +1,4 @@
-"""Build private review copies. Only the four Markdown files enter the Skill."""
+"""Build private review copies. The Skill includes four Markdown files and the license."""
 import argparse
 import hashlib
 import re
@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ('SKILL.md', 'README.md', 'CHANGELOG.md', 'TEST-REPORT.md')
+RUNTIME = ('SKILL.md', 'README.md', 'CHANGELOG.md', 'TEST-REPORT.md', 'LICENSE')
 REVIEW = ('AUDIT-REPORT', 'FINDINGS', 'FIXES', 'TEST-RESULTS', 'RELEASE-CHECKLIST')
 EXTRA = ('scripts/package.py', 'tests/test_review.py') + tuple(f'audit/{n}.md' for n in REVIEW)
 NAME = 'prompt-architect'

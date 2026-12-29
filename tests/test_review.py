@@ -3,6 +3,7 @@ import codecs
 import importlib.util
 import re
 import unittest
+import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -127,6 +128,20 @@ class Review(unittest.TestCase):
         verify_edits(x, x, x, x, [])
         with self.assertRaises(ValueError):
             verify_edits(x, x, x, x[:-1], [])
+
+    def test_license_and_notice_in_both_archives(self):
+        license_bytes = (ROOT / "LICENSE").read_bytes()
+        notice = b"Required Notice: Copyright (c) 2026 misakadengdeng"
+        self.assertIn(b"PolyForm Noncommercial License 1.0.0", license_bytes)
+        self.assertIn(notice, license_bytes.splitlines())
+        with TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "build"
+            package.build(dest)
+            for kind in ("skill", "source"):
+                with zipfile.ZipFile(dest / f"{package.NAME}-{package.VERSION}-{kind}.zip") as archive:
+                    self.assertEqual(archive.read(f"{package.NAME}/LICENSE"), license_bytes)
+                    readme = archive.read(f"{package.NAME}/README.md")
+                    self.assertIn(notice, readme.splitlines())
 
     def test_package_rejects_linked_source(self):
         with TemporaryDirectory() as tmp:

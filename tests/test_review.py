@@ -1,11 +1,17 @@
 """Maintainer checks on the published examples. No model calls or user files."""
 import codecs
+import importlib.util
 import re
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ("SKILL.md", "README.md", "CHANGELOG.md", "TEST-REPORT.md")
+spec = importlib.util.spec_from_file_location("package", ROOT / "scripts" / "package.py")
+package = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(package)
 
 
 def blocks(markdown):
@@ -47,7 +53,7 @@ class Review(unittest.TestCase):
         self.assertEqual(start, "")
         self.assertIn("name: prompt-architect\n", meta)
         self.assertRegex(meta, r"(?m)^description: .{1,1024}$")
-        self.assertIn('version: "1.1"', meta)
+        self.assertRegex(meta, r'(?m)^metadata:\n  version: "1\.1"$')
         for label in ("v1.1", "已采纳稿", "BOM", "证据不足", "退化", "未实测"):
             self.assertIn(label, body)
 
@@ -121,6 +127,35 @@ class Review(unittest.TestCase):
         verify_edits(x, x, x, x, [])
         with self.assertRaises(ValueError):
             verify_edits(x, x, x, x[:-1], [])
+
+    def test_package_rejects_linked_source(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "source"
+            root.mkdir()
+            outside = Path(tmp) / "unrelated.txt"
+            outside.write_text("synthetic sample", encoding="utf8")
+            try:
+                (root / "SKILL.md").hardlink_to(outside)
+            except OSError as exc:
+                self.skipTest(f"Hard links unavailable: {exc}")
+            target = Path(tmp) / "build"
+            with patch.object(package, "ROOT", root), self.assertRaisesRegex(ValueError, "SKILL.md"):
+                package.build(target)
+            self.assertFalse(target.exists())
+
+    def test_package_rejects_version_in_comment(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "source"
+            for rel in package.RUNTIME + package.EXTRA:
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_bytes(b"fixture")
+            (root / "SKILL.md").write_bytes(
+                b'---\nname: prompt-architect\nmetadata:\n  version: "9.9" # version: "1.1"\n---\n'
+            )
+            target = Path(tmp) / "build"
+            with patch.object(package, "ROOT", root), self.assertRaisesRegex(ValueError, "version"):
+                package.build(target)
+            self.assertFalse(target.exists())
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """Build private review copies. Only the four Markdown files enter the Skill."""
 import argparse
 import hashlib
+import re
 import stat
 import zipfile
 from pathlib import Path
@@ -17,14 +18,21 @@ def build(destination):
     entries = {}
     for rel in RUNTIME + EXTRA:
         path = ROOT / rel
-        if not path.is_file() or path.is_symlink() or path.resolve() != path:
-            raise ValueError(f'Expected a regular source file: {rel}')
+        if (not path.is_file() or path.is_symlink() or path.resolve() != path
+                or path.stat().st_nlink > 1):
+            raise ValueError(f'Expected an unlinked regular source file: {rel}')
         data = path.read_bytes()
         if not data.decode('utf8').strip():
             raise ValueError(f'Empty file: {rel}')
         entries[rel] = data
-    if f'version: "{VERSION}"'.encode() not in entries['SKILL.md']:
-        raise ValueError('Version mismatch')
+    # Check this project's fixed header, never a comment or example in the body.
+    lines = entries['SKILL.md'].decode('utf8').splitlines()
+    if lines[0] != '---' or '---' not in lines[1:]:
+        raise ValueError('Missing Skill header')
+    header = lines[1:lines.index('---', 1)]
+    fields = [line for line in header if re.match(r'^\s*(?:name|metadata|version)\s*:', line)]
+    if fields != [f'name: {NAME}', 'metadata:', f'  version: "{VERSION}"']:
+        raise ValueError('Skill name or version mismatch')
     destination.mkdir(parents=True, exist_ok=False)
     sums = []
     for kind, paths in [('skill', RUNTIME), ('source', RUNTIME + EXTRA)]:

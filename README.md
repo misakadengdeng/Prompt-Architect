@@ -4,10 +4,18 @@
 
 ## 开始使用
 
-1. 从仓库源码安装时，新建 `prompt-architect` 目录，把 [SKILL.md](SKILL.md)、`README.md`、`CHANGELOG.md` 和 `TEST-REPORT.md` 放在该目录第一层。如果已有技能包，直接使用解压后的同名目录。按宿主的技能导入方式加载它，检查技能列表中的 `prompt-architect`。
+1. 从仓库源码安装时，新建 `prompt-architect` 目录，把 [SKILL.md](SKILL.md)、`README.md`、`CHANGELOG.md`、`TEST-REPORT.md` 和 [LICENSE](LICENSE) 放在该目录第一层。如果已有技能包，直接使用解压后的同名目录。按宿主的技能导入方式加载它，检查技能列表中的 `prompt-architect`。
 2. 只支持对话的 AI 可把 `SKILL.md` 正文作为本次任务说明，再附上请求和原文。无需安装其他插件、脚本或图形界面。
 3. 先用占位符替换密钥、密码和不应分享的个人或客户资料。只读或只审查时不另存文件。同意效果对照不会自动授权上传、付费或真实业务操作。
 4. 说明希望保留的内容和可修改的范围。涉及工具时，写出目标会话实际能做什么。若只是普通文字任务，无需先填模型、版本或工具清单。
+
+## 许可与署名
+
+Prompt Architect 采用 [PolyForm Noncommercial License 1.0.0](LICENSE)。遵守许可条件时，你可以出于非商业目的使用、复制、修改和再分发本项目，也可以分发修改版。许可对部分个人用途和机构用途另有明确规定。超出许可范围的商业使用需另行取得权利人授权。
+
+分发本项目的任何部分时，请向接收者一并提供许可全文或[官方许可网址](https://polyformproject.org/licenses/noncommercial/1.0.0)，并原样传递所有以 `Required Notice:` 开头的声明，包括下列署名。
+
+Required Notice: Copyright (c) 2026 misakadengdeng
 
 ## 试一次局部优化
 

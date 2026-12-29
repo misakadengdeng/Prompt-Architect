@@ -1,5 +1,9 @@
 # Prompt Architect 更新记录
 
+## v1.1 · 2026-12-29
+
+- 采用 [PolyForm Noncommercial License 1.0.0](LICENSE)，在使用说明中注明非商业使用范围和分发时的署名要求。技能入口和版本保持不变。
+
 ## v1.1 · 2026-12-26
 
 ### 优化前后对照
